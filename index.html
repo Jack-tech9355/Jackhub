@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jack Tech Hub</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700;900&display=swap');
+        
+        body { 
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 0;
+        }
+
+        .app-iframe {
+            width: 100%;
+            height: calc(100vh - 125px);
+            border: none;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: shimmer-load 1.5s infinite;
+        }
+
+        @keyframes shimmer-load {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .nav-active { color: #ef4444; border-top: 2px solid #ef4444; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-100 p-4 sticky top-0 z-50 shadow-sm">
+        <div class="flex justify-between items-center max-w-4xl mx-auto">
+            <h1 class="text-xl font-black text-slate-900 italic tracking-tighter">JACK<span class="text-red-600">HUB</span></h1>
+            <div id="loader" class="hidden">
+                <div class="w-5 h-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+            </div>
+            <button onclick="refreshPage()" class="text-slate-400 p-1">
+                <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Content Area -->
+    <main id="main-view" class="h-[calc(100vh-125px)] overflow-y-auto no-scrollbar pb-20">
+        
+        <!-- News View -->
+        <div id="news-section" class="p-4 space-y-4">
+            
+            <!-- Native Ad Container - Top -->
+            <div class="w-full flex justify-center bg-white rounded-2xl overflow-hidden shadow-sm p-1">
+                <script async="async" data-cfasync="false" src="https://pl29149603.profitablecpmratenetwork.com/696c88a57b66f6b72bc28828533a10d4/invoke.js"></script>
+                <div id="container-696c88a57b66f6b72bc28828533a10d4"></div>
+            </div>
+
+            <div class="flex gap-2 sticky top-0 bg-white/80 backdrop-blur-md py-2 z-10">
+                <button onclick="fetchNews('aajtak', this)" id="btn-aajtak" class="news-btn bg-red-600 text-white px-5 py-2 rounded-2xl text-xs font-bold shadow-md">आज तक</button>
+                <button onclick="fetchNews('bbc', this)" id="btn-bbc" class="news-btn bg-slate-100 text-slate-600 px-5 py-2 rounded-2xl text-xs font-bold">BBC हिंदी</button>
+            </div>
+
+            <div id="news-container" class="space-y-4">
+                <div class="h-32 rounded-3xl shimmer"></div>
+                <div class="h-32 rounded-3xl shimmer"></div>
+            </div>
+        </div>
+
+        <!-- Blog View -->
+        <div id="blog-section" class="hidden h-full">
+            <iframe id="blog-frame" data-src="https://jack-tech9355.github.io/Mr-Alternatives/" class="app-iframe"></iframe>
+        </div>
+
+        <!-- Radio View -->
+        <div id="radio-section" class="hidden h-full">
+            <iframe id="radio-frame" data-src="https://world-fm-nuks.vercel.app/" class="app-iframe"></iframe>
+        </div>
+
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 flex justify-around items-center p-3 pb-6 shadow-2xl z-50">
+        <button onclick="changeTab('news')" id="nav-news" class="flex flex-col items-center gap-1 nav-active transition-all">
+            <i data-lucide="newspaper" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">News</span>
+        </button>
+        <button onclick="changeTab('blog')" id="nav-blog" class="flex flex-col items-center gap-1 text-slate-400 transition-all">
+            <i data-lucide="layout" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Blogs</span>
+        </button>
+        <button onclick="changeTab('radio')" id="nav-radio" class="flex flex-col items-center gap-1 text-slate-400 transition-all">
+            <i data-lucide="radio" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Radio</span>
+        </button>
+    </nav>
+
+    <script>
+        const RSS_MAP = {
+            aajtak: "https://www.aajtak.in/rssfeeds/?id=home",
+            bbc: "https://www.bbc.com/hindi/index.xml"
+        };
+
+        let currentActive = 'aajtak';
+
+        async function fetchNews(source, btn) {
+            currentActive = source;
+            const container = document.getElementById('news-container');
+            const loader = document.getElementById('loader');
+            
+            loader.classList.remove('hidden');
+            container.innerHTML = '<div class="h-32 rounded-3xl shimmer"></div><div class="h-32 rounded-3xl shimmer"></div>';
+
+            document.querySelectorAll('.news-btn').forEach(b => {
+                b.className = "news-btn bg-slate-100 text-slate-600 px-5 py-2 rounded-2xl text-xs font-bold";
+            });
+            if(btn) btn.className = "news-btn bg-red-600 text-white px-5 py-2 rounded-2xl text-xs font-bold shadow-md";
+
+            const proxy1 = `https://api.allorigins.win/get?url=${encodeURIComponent(RSS_MAP[source])}`;
+            const proxy2 = `https://corsproxy.io/?${encodeURIComponent(RSS_MAP[source])}`;
+
+            try {
+                let response = await fetch(proxy1);
+                let result = await response.json();
+                let xmlString = result.contents;
+
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlString, "text/xml");
+                const items = xmlDoc.querySelectorAll("item");
+                
+                if (items.length === 0) throw new Error("Empty");
+                renderNews(items, source);
+            } catch (err) {
+                try {
+                    let response = await fetch(proxy2);
+                    let xmlString = await response.text();
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(xmlString, "text/xml");
+                    const items = xmlDoc.querySelectorAll("item");
+                    renderNews(items, source);
+                } catch (e) {
+                    container.innerHTML = `<div class="p-10 text-center text-slate-400 font-bold">News लोड नहीं हो पा रही है।</div>`;
+                }
+            } finally {
+                loader.classList.add('hidden');
+            }
+        }
+
+        function renderNews(items, source) {
+            const container = document.getElementById('news-container');
+            container.innerHTML = "";
+            items.forEach((item, i) => {
+                if(i > 12) return;
+                const title = item.querySelector("title")?.textContent;
+                const link = item.querySelector("link")?.textContent;
+                const date = item.querySelector("pubDate")?.textContent.split(' ')[4] || "Live";
+
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-[2.5rem] border border-slate-50 shadow-sm active:scale-95 transition-all flex flex-col gap-3";
+                card.onclick = () => window.open(link, '_blank');
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-black text-red-500 uppercase tracking-widest">${source} Live</span>
+                        <span class="text-[9px] text-slate-400 font-bold uppercase">${date}</span>
+                    </div>
+                    <h3 class="text-md font-bold text-slate-800 leading-snug">${title}</h3>
+                    <div class="flex items-center gap-1 text-slate-400 text-[10px] font-black mt-1 uppercase">
+                        Read Story <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function changeTab(tab) {
+            document.getElementById('news-section').classList.add('hidden');
+            document.getElementById('blog-section').classList.add('hidden');
+            document.getElementById('radio-section').classList.add('hidden');
+            document.querySelectorAll('nav button').forEach(b => b.className = "flex flex-col items-center gap-1 text-slate-400 transition-all");
+
+            if(tab === 'news') {
+                document.getElementById('news-section').classList.remove('hidden');
+                document.getElementById('nav-news').className = "flex flex-col items-center gap-1 nav-active transition-all";
+            } else if(tab === 'blog') {
+                const f = document.getElementById('blog-frame');
+                if(!f.src) f.src = f.getAttribute('data-src');
+                document.getElementById('blog-section').classList.remove('hidden');
+                document.getElementById('nav-blog').className = "flex flex-col items-center gap-1 nav-active transition-all";
+            } else if(tab === 'radio') {
+                const f = document.getElementById('radio-frame');
+                if(!f.src) f.src = f.getAttribute('data-src');
+                document.getElementById('radio-section').classList.remove('hidden');
+                document.getElementById('nav-radio').className = "flex flex-col items-center gap-1 nav-active transition-all";
+            }
+            lucide.createIcons();
+        }
+
+        function refreshPage() {
+            if(!document.getElementById('news-section').classList.contains('hidden')) {
+                fetchNews(currentActive);
+            } else if(!document.getElementById('blog-section').classList.contains('hidden')) {
+                const f = document.getElementById('blog-frame'); f.src = f.src;
+            } else {
+                const f = document.getElementById('radio-frame'); f.src = f.src;
+            }
+        }
+
+        window.onload = () => {
+            lucide.createIcons();
+            fetchNews('aajtak');
+        };
+    </script>
+</body>
+</html>
